@@ -1,0 +1,208 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<section class="hero" id="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      {% if profile.available_for_hire %}
+      <div class="header-badge"><i class="status-dot"></i>Available for fresher / entry-level roles</div>
+      {% endif %}
+      <p class="eyebrow">// {% if profile %}{{ profile.location }}{% endif %}</p>
+      <h1 class="hero-title">
+        {% if profile %}{{ profile.full_name }}{% else %}Your Name{% endif %}
+        <span class="hero-title-sub">{% if profile %}{{ profile.role_title }}{% else %}Full-Stack Developer{% endif %}</span>
+      </h1>
+      <p class="hero-tagline">{% if profile %}{{ profile.tagline }}{% else %}A short, sharp line about what you build and for whom.{% endif %}</p>
+      <div class="hero-actions">
+        <a href="#projects" class="btn btn-primary">View Projects</a>
+        <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+      </div>
+      <p class="hero-hint">Drag the graph &mdash; each node is a tool in the stack.</p>
+    </div>
+
+    <div class="hero-visual">
+      <canvas id="hero-canvas"></canvas>
+      <div class="hero-visual-tip" id="nodeTooltip"></div>
+    </div>
+  </div>
+  <a href="#skills" class="scroll-cue" aria-label="Scroll down"><span></span></a>
+</section>
+
+{{ node_labels|json_script:"node-labels" }}
+
+<section class="section" id="skills">
+  <div class="section-inner">
+    <div class="section-head">
+      <p class="eyebrow">// Skills</p>
+      <h2 class="section-title">What I work with</h2>
+    </div>
+
+    <div class="skills-grid">
+      {% for cat in skill_categories %}
+      <div class="skill-card" style="--reveal-delay: {{ forloop.counter0|add:1 }}00ms">
+        <h3 class="skill-cat-name">{{ cat.name }}</h3>
+        <div class="skill-bars">
+          {% for skill in cat.skills.all %}
+          <div class="skill-row">
+            <div class="skill-row-top">
+              <span>{{ skill.name }}</span>
+            </div>
+            <div class="skill-bar-track">
+              <div class="skill-bar-fill" data-width="{{ skill.proficiency }}"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% empty %}
+      <p class="empty-state">Add skill categories from the Django admin to see them appear here.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="projects">
+  <div class="section-inner">
+    <div class="section-head">
+      <p class="eyebrow">// Projects</p>
+      <h2 class="section-title">Selected builds</h2>
+    </div>
+
+    <div class="projects-grid">
+      {% for project in projects %}
+      <article class="project-card{% if project.is_featured %} project-card-featured{% endif %}">
+        <a href="{% url 'core:project_detail' project.slug %}" class="project-card-link">
+          <div class="project-card-top">
+            {% if project.is_featured %}<span class="project-flag">Flagship</span>{% endif %}
+            <h3 class="project-title">{{ project.title }}</h3>
+            <p class="project-summary">{{ project.summary }}</p>
+          </div>
+          <div class="project-tech">
+            {% for tech in project.tech_list %}<span class="tech-chip">{{ tech }}</span>{% endfor %}
+          </div>
+          <span class="project-view-cta">View details &amp; sample output &rarr;</span>
+        </a>
+        <div class="project-links">
+          {% if project.live_url %}<a href="{{ project.live_url }}" target="_blank" rel="noopener" class="project-link">Live demo &rarr;</a>{% endif %}
+          {% if project.github_url %}
+            <a href="{{ project.github_url }}" target="_blank" rel="noopener" class="project-link project-link-muted">Code &rarr;</a>
+          {% elif profile.github_url %}
+            <a href="{{ profile.github_url }}" target="_blank" rel="noopener" class="project-link project-link-muted">GitHub profile &rarr;</a>
+          {% endif %}
+        </div>
+      </article>
+      {% empty %}
+      <p class="empty-state">Add projects from the Django admin — title, summary, tech stack and links.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="education">
+  <div class="section-inner">
+    <div class="section-head">
+      <p class="eyebrow">// Education</p>
+      <h2 class="section-title">Where it started</h2>
+    </div>
+
+    <div class="timeline">
+      {% for edu in education %}
+      <div class="timeline-item">
+        <div class="timeline-marker"></div>
+        <div class="timeline-content">
+          <span class="timeline-year">{{ edu.start_year }} &mdash; {{ edu.end_year }}</span>
+          <h3 class="timeline-degree">{{ edu.degree }}</h3>
+          <p class="timeline-inst">{{ edu.institution }}</p>
+          {% if edu.detail %}<p class="timeline-detail">{{ edu.detail }}</p>{% endif %}
+        </div>
+      </div>
+      {% empty %}
+      <p class="empty-state">Add education history from the Django admin.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="certifications">
+  <div class="section-inner">
+    <div class="section-head">
+      <p class="eyebrow">// Certifications</p>
+      <h2 class="section-title">Verified training</h2>
+    </div>
+
+    <div class="cert-grid">
+      {% for cert in certifications %}
+      <div class="cert-card">
+        <div class="cert-card-icon">&#128196;</div>
+        <div class="cert-card-body">
+          <h3 class="cert-title">{{ cert.title }}</h3>
+          <p class="cert-issuer">{{ cert.issuer }}{% if cert.issue_date %} &middot; {{ cert.issue_date|date:"M Y" }}{% endif %}</p>
+          {% if cert.certificate_no %}<p class="cert-no">Certificate No: {{ cert.certificate_no }}</p>{% endif %}
+          {% if cert.description %}<p class="cert-desc">{{ cert.description }}</p>{% endif %}
+        </div>
+        <button type="button" class="btn btn-ghost cert-view-btn"
+                data-file="{{ cert.file.url }}"
+                data-title="{{ cert.title }}"
+                data-pdf="{% if cert.file_is_pdf %}1{% else %}0{% endif %}">
+          View Certificate
+        </button>
+      </div>
+      {% empty %}
+      <p class="empty-state">Add certifications (with the certificate file) from the Django admin.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="cert-modal" id="certModal" aria-hidden="true">
+  <div class="cert-modal-backdrop" id="certModalBackdrop"></div>
+  <div class="cert-modal-box" role="dialog" aria-modal="true" aria-labelledby="certModalTitle">
+    <div class="cert-modal-head">
+      <h3 id="certModalTitle">Certificate</h3>
+      <div class="cert-modal-actions">
+        <a id="certModalDownload" class="btn btn-ghost cert-modal-download" download>Download</a>
+        <button type="button" class="cert-modal-close" id="certModalClose" aria-label="Close">&times;</button>
+      </div>
+    </div>
+    <div class="cert-modal-body" id="certModalBody"></div>
+  </div>
+</div>
+
+<section class="section section-alt" id="contact">
+  <div class="section-inner contact-inner">
+    <div class="contact-text">
+      <p class="eyebrow">// Contact</p>
+      <h2 class="section-title">Let's build something</h2>
+      <p class="contact-copy">
+        {% if profile.available_for_hire %}
+        Looking for a fresher developer who's comfortable across the stack? Drop a message and I'll get back to you.
+        {% else %}
+        Have a question or a project in mind? Send a message below.
+        {% endif %}
+      </p>
+      <div class="contact-meta">
+        {% if profile.email %}<div class="contact-meta-row"><span>Email</span><a href="mailto:{{ profile.email }}">{{ profile.email }}</a></div>{% endif %}
+        {% if profile.phone %}<div class="contact-meta-row"><span>Phone</span><a href="tel:{{ profile.phone }}">{{ profile.phone }}</a></div>{% endif %}
+        <div class="contact-meta-row"><span>Based in</span><span>{{ profile.location }}</span></div>
+      </div>
+    </div>
+
+    <form id="contactForm" class="contact-form" action="{% url 'core:contact_submit' %}" method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-row">
+        {{ form.name }}
+        {{ form.email }}
+      </div>
+      {{ form.subject }}
+      {{ form.message }}
+      <button type="submit" class="btn btn-primary form-submit">
+        <span class="btn-label">Send Message</span>
+      </button>
+      <p class="form-status" id="formStatus" role="status"></p>
+    </form>
+  </div>
+</section>
+
+{% endblock %}

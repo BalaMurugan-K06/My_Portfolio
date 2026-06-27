@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% if profile %}{{ profile.full_name }} — {{ profile.role_title }}{% else %}Portfolio{% endif %}</title>
+<meta name="description" content="{% if profile %}{{ profile.tagline }}{% endif %}">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body>
+
+<div class="grain"></div>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="{% url 'core:home' %}#hero" class="nav-logo">{% if profile %}{{ profile.full_name|slice:":1" }}{% else %}P{% endif %}<span class="nav-logo-dot">.</span></a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="{% url 'core:home' %}#hero" class="nav-link active" data-section="hero"><span class="nav-num">01</span>Home</a></li>
+      <li><a href="{% url 'core:home' %}#skills" class="nav-link" data-section="skills"><span class="nav-num">02</span>Skills</a></li>
+      <li><a href="{% url 'core:home' %}#projects" class="nav-link" data-section="projects"><span class="nav-num">03</span>Projects</a></li>
+      <li><a href="{% url 'core:home' %}#education" class="nav-link" data-section="education"><span class="nav-num">04</span>Education</a></li>
+      <li><a href="{% url 'core:home' %}#certifications" class="nav-link" data-section="certifications"><span class="nav-num">05</span>Certifications</a></li>
+      <li><a href="{% url 'core:home' %}#contact" class="nav-link" data-section="contact"><span class="nav-num">06</span>Contact</a></li>
+    </ul>
+    {% if profile.resume_link %}
+    <a href="{{ profile.resume_link }}" class="nav-cta" target="_blank" rel="noopener" download>Resume</a>
+    {% endif %}
+  </div>
+</nav>
+
+<main>
+{% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-col">
+      <div class="footer-logo">{% if profile %}{{ profile.full_name }}{% else %}Portfolio{% endif %}<span class="nav-logo-dot">.</span></div>
+      <p class="footer-tagline">{% if profile %}{{ profile.tagline }}{% endif %}</p>
+    </div>
+    <div class="footer-col">
+      <span class="footer-heading">Navigate</span>
+      <a href="{% url 'core:home' %}#hero">Home</a>
+      <a href="{% url 'core:home' %}#skills">Skills</a>
+      <a href="{% url 'core:home' %}#projects">Projects</a>
+      <a href="{% url 'core:home' %}#education">Education</a>
+      <a href="{% url 'core:home' %}#certifications">Certifications</a>
+      <a href="{% url 'core:home' %}#contact">Contact</a>
+    </div>
+    <div class="footer-col">
+      <span class="footer-heading">Elsewhere</span>
+      {% if profile.github_url %}<a href="{{ profile.github_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+      {% if profile.linkedin_url %}<a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
+      {% if profile.email %}<a href="mailto:{{ profile.email }}">{{ profile.email }}</a>{% endif %}
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; {% now "Y" %} {% if profile %}{{ profile.full_name }}{% else %}Portfolio{% endif %}. Built with Django.</span>
+    <span class="footer-status"><i class="status-dot"></i>{% if profile.available_for_hire %}Open to opportunities{% else %}Not currently available{% endif %}</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="{% static 'core/js/hero3d.js' %}"></script>
+<script src="{% static 'core/js/main.js' %}"></script>
+</body>
+</html>

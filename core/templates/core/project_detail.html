@@ -1,0 +1,95 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="detail-hero">
+  <div class="section-inner">
+    <a href="{% url 'core:home' %}#projects" class="back-link">&larr; Back to projects</a>
+
+    {% if project.is_featured %}<span class="project-flag">Flagship</span>{% endif %}
+    <h1 class="detail-title">{{ project.title }}</h1>
+    <p class="detail-summary">{{ project.summary }}</p>
+
+    <div class="project-tech detail-tech">
+      {% for tech in project.tech_list %}<span class="tech-chip">{{ tech }}</span>{% endfor %}
+    </div>
+
+    <div class="detail-links">
+      {% if project.live_url %}<a href="{{ project.live_url }}" target="_blank" rel="noopener" class="btn btn-primary">Live demo &rarr;</a>{% endif %}
+      {% if project.github_url %}
+        <a href="{{ project.github_url }}" target="_blank" rel="noopener" class="btn btn-ghost">View code on GitHub &rarr;</a>
+      {% elif profile.github_url %}
+        <a href="{{ profile.github_url }}" target="_blank" rel="noopener" class="btn btn-ghost">View my GitHub profile &rarr;</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-inner detail-grid">
+    <div class="detail-main">
+      {% if project.description %}
+      <div class="detail-block">
+        <p class="eyebrow">// Overview</p>
+        <p class="detail-description">{{ project.description }}</p>
+      </div>
+      {% endif %}
+
+      {% if project.highlight_list %}
+      <div class="detail-block">
+        <p class="eyebrow">// Key Highlights</p>
+        <ul class="highlight-list">
+          {% for point in project.highlight_list %}<li>{{ point }}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if project.sample_code %}
+      <div class="detail-block">
+        <p class="eyebrow">// Sample Code</p>
+        <div class="code-block">
+          <div class="code-block-head">
+            <span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span>
+            <span class="code-lang">{{ project.sample_code_language|default:"code" }}</span>
+          </div>
+          <pre><code class="language-{{ project.sample_code_language|default:'python' }}">{{ project.sample_code }}</code></pre>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="detail-block">
+        <p class="eyebrow">// Sample Output</p>
+        {% if project.screenshots.all %}
+        <div class="screenshot-grid">
+          {% for shot in project.screenshots.all %}
+          <figure class="screenshot-card">
+            <img src="{{ shot.image.url }}" alt="{{ shot.caption|default:project.title }}" loading="lazy">
+            {% if shot.caption %}<figcaption>{{ shot.caption }}</figcaption>{% endif %}
+          </figure>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-state">No screenshots uploaded yet — add sample output images for this project from the Django admin (Projects → {{ project.title }} → Screenshots).</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <aside class="detail-side">
+      <div class="detail-side-card">
+        <span class="footer-heading">Tech stack</span>
+        <div class="project-tech">
+          {% for tech in project.tech_list %}<span class="tech-chip">{{ tech }}</span>{% endfor %}
+        </div>
+      </div>
+      {% if other_projects %}
+      <div class="detail-side-card">
+        <span class="footer-heading">More projects</span>
+        {% for p in other_projects %}
+        <a href="{% url 'core:project_detail' p.slug %}" class="detail-side-link">{{ p.title }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}
